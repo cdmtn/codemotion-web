@@ -1,2 +1,22 @@
-npm_modules/
-.claude/
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+slim-dist/
+
+# Environment
+.env
+.env.*
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
