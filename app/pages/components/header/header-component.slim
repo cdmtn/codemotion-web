@@ -1,0 +1,87 @@
+use { GithubIcon } from "../../../icons/github"
+use { TelegramIcon } from "../../../icons/telegram"
+use { StarIcon } from "../../../icons/star"
+use { winHrefHandle } from "../../tools/helpers"
+use { getCurrentGitHubVersion, getCurrentGitHubStars } from "../../../api/version/getCurrent"
+
+export component HeaderComponent(props) {
+    state currentGitHubReleaseVersion = "N/A"
+    state currentGitHubReleaseTimeAgo = ""
+    state currentGitHubRepoStars = "N/A"
+
+    onMount(async (el) => {
+        if (typeof window === "undefined") return
+
+        window.onscroll = () => {
+            const B = document.body
+            let D = document.documentElement
+            D = D.clientHeight ? D : B
+
+            if (D.scrollTop == 0) {
+                el.classList.remove("scroll")
+            } else {
+                el.classList.add("scroll")
+            }
+        }
+
+        const currentPath = window.location.pathname
+        const links = el.querySelectorAll(".header-links a[href]")
+
+        links.forEach(link => {
+            const href = link.getAttribute("href")
+
+            const isActive = currentPath === href ||
+                (href !== "/" && currentPath.startsWith(href + "/"))
+
+            link.classList.toggle("active", isActive)
+        })
+
+        void Promise.all([
+            getCurrentGitHubVersion(),
+            getCurrentGitHubStars()
+        ]).then(([version, stars]) => {
+            currentGitHubReleaseVersion = version?.version ?? "N/A"
+            currentGitHubReleaseTimeAgo = version?.timeAgo ?? ""
+            currentGitHubRepoStars = stars?.stars ?? "N/A"
+        }).catch(err => {
+            console.error("[Header] GitHub:", err)
+        })
+    })
+
+    return
+        <div class="header">
+            <div class="&-section">
+                <div class="&__inner-section header-divider pseudo-link" onClick=${() => winHrefHandle("/", true)}>
+                    <img class="header-logo" src="/public/media/icon.png">
+                    <span class="&__title">CodeMotion</span>
+                </div>
+                <div class="header-links">
+                    <a href="/">Home</a>
+                    <a href="/marketplace" class="non-active">Markerplace</a>
+                    <a href="/documentation">Documentation</a>
+                    <a href="/download">Download</a>
+                    <a href="/support">Support</a>
+                    <span class="header-current__version">
+                        ${currentGitHubReleaseVersion}
+                        <span class="translucent">${currentGitHubReleaseTimeAgo}</span>
+                    </span>
+                </div>
+            </div>
+            <div class="&-section l-gap">
+                <div class="&__inner-section header-divider-both">
+                    <div class="header-btn" onClick=${() => winHrefHandle("/github")}>
+                        ${GithubIcon({ size: 15 })}
+                        GitHub 
+                        <span class="translucent">${currentGitHubRepoStars} ${StarIcon({ size: 10 })}</span>
+                    </div>
+                    <div class="header-btn" onClick=${() => winHrefHandle("/telegram")}>
+                        ${TelegramIcon({ size: 15 })}
+                        News
+                    </div>
+                </div>
+                <div class="&__useful-buttons" onClick=${() => winHrefHandle("/download", true)}>
+                    <div class="btn-default">Download IDE</div>
+                </div>
+            </div>
+        </div>
+}

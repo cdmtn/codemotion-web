@@ -1,0 +1,37 @@
+use { AnimationSet } from "../../tools/animations/set"
+use { FeatureCardsComponent } from "./feature-cards-component"
+
+export component FeaturesComponent() {
+    onMount((el) => {
+        new AnimationSet({ el: el, smooth: true, waitForUserScroll: true })
+            .fadeIn()
+    })
+
+    return 
+        <div class="features page">
+            <div class="page-title">Features</div>
+            <div class="page-description">
+                A code editor made for frontend and full-stack web development. 
+                Built-in preview, hot reload, and framework support — 
+                so you spend less time configuring and more time building.
+            </div>
+
+            ${FeatureCardsComponent([
+                {
+                    image: "/public/media/features/corp.png",
+                    title: "Corporate Functions",
+                    description: "The app includes built-in features for collaborative work: the ability to organize users into groups and a built-in bug tracker that makes it easy to track progress"
+                },
+                {
+                    image: "/public/media/features/lightness.png",
+                    title: "Lightness",
+                    description: "CodeMotion does not use bulky solutions, dependencies, or heavy animations"
+                },
+                {
+                    image: "/public/media/features/web.png",
+                    title: "Designed for the web",
+                    description: "Unlike other IDEs, CodeMotion is tailored specifically for web development, from its API to its user interface."
+                }
+            ])}
+        </div>
+}

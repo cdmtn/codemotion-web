@@ -1,0 +1,15 @@
+{
+    "main": "app/main",
+    "warnings": true,
+    "components": {
+        "useBEMClasses": true
+    },
+    "uses": {
+        "style": "import",
+        "enabled": true
+    },
+    "names": {
+        "packages": "packages",
+        "dist": "slim-dist"
+    }
+}

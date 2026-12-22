@@ -1,0 +1,14 @@
+use { winHrefHandle } from "../../tools/helpers"
+
+export component FooterComponent() {
+    return 
+        <div class="footer">
+            <div class="&-section">
+                <div class="&__title">CodeMotion</div>
+                <div class="&__cr">2026</div>
+            </div>
+            <div class="&-section">
+                <div class="&__link" onClick="${() => winHrefHandle("/github")}">GitHub</div>
+            </div>
+        </div>
+}

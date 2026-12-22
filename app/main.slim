@@ -1,0 +1,50 @@
+use { Server, ServerInstance } from @slim/server
+
+use { App } from "./pages/app"
+
+use { loadPage } from "./api/loaders/main"
+use { loadDocs } from "./api/loaders/main"
+
+use { GetDocItem } from "./api/doc-item"
+
+const server: ServerInstance = new Server()
+const serverSettings = {
+    head: [
+        `/public/css/main.css`,
+        `/vendor/overlayscrollbars/styles/overlayscrollbars.min.css`,
+        `/vendor/highlight.js/styles/vs-dark.css`
+    ],
+    icon: `/public/media/icon.png`,
+    title: "CodeMotion",
+    meta: [
+        {
+            name: "viewport",
+            content: "width=device-width, initial-scale=1.0"
+        }
+    ]
+}
+
+server.page("/{...path}", props => App(props), {
+    ...serverSettings,
+    hydrate: App,
+    load: [
+        loadPage,
+        loadDocs
+    ]
+})
+server.get("/api/docs/{name}", async (req, res, params) => {
+    const item = await GetDocItem(params.name)
+
+    const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+
+    if (!item) {
+        res.writeHead(404, headers)
+        res.end(JSON.stringify({ error: "not found" }))
+        return
+    }
+
+    res.writeHead(200, headers)
+    res.end(JSON.stringify(item))
+})
+
+server.start()

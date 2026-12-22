@@ -1,0 +1,35 @@
+use { AnimationSet } from "../../tools/animations/set"
+use { WDYCardsComponent } from "./wdy-cards-component"
+
+use { GithubIcon } from "../../../icons/github"
+use { WDYExtIcon } from "../../../icons/wdy-ext"
+use { WDYOpenSourceIcon } from "../../../icons/wdy-opensource"
+
+export component WDYComponent() {
+    onMount((el) => {
+        new AnimationSet({ el: el, smooth: true, waitForUserScroll: true })
+            .fadeIn()
+    })
+
+    return
+        <div class="wdy page">
+            <div class="page-title">What Do You Think?</div>
+            <div class="page-description">
+                We're working to make the IDE's interface more and more user-friendly 
+                and to provide other solutions that make life easier for developers within our application
+            </div>
+
+            ${WDYCardsComponent([
+                {
+                    icon: WDYExtIcon,
+                    title: "A lightweight extension engine",
+                    description: "Want to create your own language highlighting? Want to create your own theme? Or maybe improve the UI? I'm trying to develop better functionality for simple extensions, where most issues are resolved through configuration and with almost no code"
+                },
+                {
+                    icon: WDYOpenSourceIcon,
+                    title: "Open Source",
+                    description: "The project is completely open source, with no strings attached and no hidden catches. You can do whatever you want with the project, and thanks to the open community, you can propose any idea and submit any PR"
+                }
+            ])}
+        </div>
+}

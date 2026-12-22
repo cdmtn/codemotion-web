@@ -1,0 +1,54 @@
+
+use { timeAgo } from "../../helpers/time"
+use { pageData } from "../../src/page-data"
+
+export func getCurrentGitHubVersion() {
+    try {
+        const resp = pageData("version")
+
+        if (resp?.ok) {
+            return {
+                version: resp.msg,
+                timeAgo: resp.properties?.published_date
+                    ? timeAgo(resp.properties.published_date)
+                    : "N/A"
+            }
+        }
+
+        return {
+            version: "N/A",
+            timeAgo: "N/A"
+        }
+
+    } catch (err) {
+        console.error("[GitHub] Version:", err)
+
+        return {
+            version: "N/A",
+            timeAgo: "N/A"
+        }
+    }
+}
+
+export func getCurrentGitHubStars() {
+    try {
+        const resp = pageData("stars")
+
+        if (resp?.ok) {
+            return {
+                stars: resp.msg
+            }
+        }
+
+        return {
+            stars: "N/A"
+        }
+
+    } catch (err) {
+        console.error("[GitHub] Stars:", err)
+
+        return {
+            stars: "N/A"
+        }
+    }
+}

@@ -1,0 +1,55 @@
+use { _GeneralLoader } from "./general"
+use { _DocsLoader } from "./docs"
+
+
+export async func loadPage() {
+    async function safeLoad(loader, name) {
+        try {
+            const result = await loader();
+
+            if (result === undefined || result === null) {
+                throw new Error(`${name} returned undefined`);
+            }
+
+            return result;
+
+        } catch (err) {
+            console.error(`[GitHub] ${name}:`, err);
+
+            return {
+                ok: false,
+                msg: err.message
+            };
+        }
+    }
+
+    const [currentGitHubVersion, currentGitHubStars, currentGitHubReleases] =
+        await Promise.all([
+            safeLoad(
+                () => _GeneralLoader.getCurrentGitHubVersion(),
+                "Version"
+            ),
+            safeLoad(
+                () => _GeneralLoader.getCurrentGitHubStarsCount(),
+                "Stars"
+            ),
+            safeLoad(
+                () => _GeneralLoader.getCurrentGitHubReleases(),
+                "Releases"
+            )
+        ]);
+
+    return {
+        version: currentGitHubVersion,
+        stars: currentGitHubStars,
+        releases: currentGitHubReleases
+    };
+}
+
+export async func loadDocs() {
+    const allDocs = await _DocsLoader.getAllDocumentation()
+
+    return {
+        docs: allDocs
+    }
+}

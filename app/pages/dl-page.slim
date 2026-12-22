@@ -1,0 +1,22 @@
+use { HeaderComponent } from "./components/header/header-component"
+use { DLHeroComponent } from "./components/dl-page/hero-component"
+use { FooterComponent } from "./components/footer/footer-component"
+
+use { initScrollbar } from "../src/scrollbar"
+
+export component DLPage() {
+    onMount(async () => {
+        await initScrollbar()
+    })
+
+    return
+        <div>
+            ${HeaderComponent()}
+
+            <div class="main">
+                ${DLHeroComponent()}
+            </div>
+
+            ${FooterComponent()}
+        </div>
+}

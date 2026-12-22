@@ -1,0 +1,35 @@
+{
+    "port": 5002,
+    "statics": [
+        {
+            "from": "/public",
+            "to": "./public"
+        },
+        {
+            "from": "/vendor/overlayscrollbars",
+            "to": "../node_modules/overlayscrollbars"
+        },
+        {
+            "from": "/vendor/highlight.js",
+            "to": "../node_modules/@highlightjs/cdn-assets"
+        },
+        {
+            "from": "/vendor/marked",
+            "to": "../node_modules/marked"
+        }
+    ],
+    "redirects": [
+        {
+            "from": "/github",
+            "to": "https://github.com/cdmtn/CodeMotion"
+        },
+        {
+            "from": "/telegram",
+            "to": "https://t.me/cdmtn"
+        },
+        {
+            "from": "/support",
+            "to": "https://t.me/mtn_cd"
+        }
+    ]
+}

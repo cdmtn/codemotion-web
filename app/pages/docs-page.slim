@@ -1,0 +1,17 @@
+use { HeaderComponent } from "./components/header/header-component"
+use { FooterComponent } from "./components/footer/footer-component"
+
+use { DocsSidebarComponent } from "./components/docs-page/sidebar-component"
+use { DocsContentComponent } from "./components/docs-page/content-component"
+
+export component DocsPage({ params }) {
+    return
+        <div>
+            ${HeaderComponent()}
+
+            <div class="main">
+                ${DocsSidebarComponent()}
+                ${DocsContentComponent(params)}
+            </div>
+        </div>
+}

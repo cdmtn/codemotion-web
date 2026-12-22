@@ -1,0 +1,159 @@
+use { Response } from "../../structures/response"
+use fs from "node:fs"
+
+const GITHUB_REPO_URL = "https://api.github.com/repos/cdmtn/CodeMotion"
+const GITHUB_RELEASES_URL = "https://api.github.com/repos/cdmtn/CodeMotion/releases/latest"
+
+const SUCCESS_TTL = 10 * 60 * 1000
+const ERROR_TTL = 60 * 1000
+
+const _cache = new Map()
+const _inflight = new Map()
+
+async func cachedGitHubFetch(url) {
+    const now = Date.now()
+    const cached = _cache.get(url)
+
+    if (cached && cached.expires > now) return cached.value
+
+    if (_inflight.has(url)) return _inflight.get(url)
+
+    const request = (async () => {
+        let response = null
+
+        try {
+            response = await fetch(url)
+        } catch (err) {
+            response = null
+        }
+
+        const previous = _cache.get(url)
+
+        if (response && response.ok) {
+            const value = { ok: true, data: await response.json() }
+            _cache.set(url, { value, expires: Date.now() + SUCCESS_TTL })
+            return value
+        }
+
+        if (previous && previous.value.ok) {
+            _cache.set(url, { value: previous.value, expires: Date.now() + ERROR_TTL })
+            return previous.value
+        }
+
+        const value = { ok: false, data: null }
+        _cache.set(url, { value, expires: Date.now() + ERROR_TTL })
+        return value
+    })()
+
+    _inflight.set(url, request)
+
+    try {
+        return await request
+    } finally {
+        _inflight.delete(url)
+    }
+}
+
+export class _GeneralLoader {
+    static #detectPlatform(filename) {
+        const name = filename.toLowerCase();
+
+        if (
+            name.includes("windows") ||
+            name.endsWith(".exe") ||
+            name.endsWith(".msi")
+        ) return "windows";
+
+        if (
+            name.includes("macos") ||
+            name.includes("darwin") ||
+            name.endsWith(".dmg") ||
+            name.endsWith(".pkg")
+        ) return "mac";
+
+        if (
+            name.includes("linux") ||
+            name.endsWith(".appimage") ||
+            name.endsWith(".deb") ||
+            name.endsWith(".rpm")
+        ) return "linux";
+
+        return null;
+    }
+    static async getCurrentGitHubVersion() {
+        const result = await cachedGitHubFetch(GITHUB_RELEASES_URL);
+
+        if (!result.ok) {
+            return Response.new({
+                ok: false,
+                msg: "..."
+            })
+        }
+
+        const data = result.data;
+
+        return Response.new({
+            ok: true,
+            msg: `${data.tag_name}`,
+            properties: {
+                published_date: data.published_at
+            }
+        })
+    }
+    static async getCurrentGitHubStarsCount() {
+        const result = await cachedGitHubFetch(GITHUB_REPO_URL);
+
+        if (!result.ok) {
+            return Response.new({
+                ok: false,
+                msg: "..."
+            })
+        }
+
+        const data = result.data;
+
+        return Response.new({
+            ok: true,
+            msg: data.stargazers_count
+        })
+    }
+    static async getCurrentGitHubReleases() {
+        const result = await cachedGitHubFetch(GITHUB_RELEASES_URL);
+
+        if (!result.ok) {
+            return Response.new({
+                ok: false,
+                msg: "..."
+            })
+        }
+
+        const release = result.data;
+
+        const platforms = {
+            windows: [],
+            mac: [],
+            linux: []
+        };
+
+        for (const asset of release.assets) {
+            const platform = this.#detectPlatform(asset.name);
+
+            if (platform) {
+                platforms[platform].push({
+                    name: asset.name,
+                    url: asset.browser_download_url,
+                    size: asset.size
+                });
+            }
+        }
+
+        return Response.new({
+            ok: true,
+            msg: {
+                version: release.tag_name,
+                publishedAt: release.published_at,
+                platforms
+            }
+        })
+    }
+}

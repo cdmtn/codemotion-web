@@ -1,0 +1,18 @@
+export async func initScrollbar(target?: element) {
+    if (typeof window === "undefined") return
+    const el = target ?? document.body
+    const { OverlayScrollbars } = await import("/vendor/overlayscrollbars/overlayscrollbars.esm.js")
+
+    const scrollbar = OverlayScrollbars(el, {
+        overflow: {
+            x: "hidden",
+            y: "scroll"
+        },
+        scrollbars: {
+            theme: "os-theme-afl",
+            visibility: "auto",
+            autoHide: "leave",
+            autoHideDelay: 800
+        }
+    })
+}

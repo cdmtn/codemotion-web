@@ -1,0 +1,26 @@
+.page-stack {
+    height: 100%;
+}
+
+.page-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: var(--body-color);
+    opacity: 0;
+    pointer-events: none;
+    transition: all var(--transition-timing) var(--transition-ease);
+}
+
+.page-veil.show {
+    opacity: 1;
+}
+
+.main {
+    transition: all var(--transition-timing) var(--transition-ease);
+}
+
+.main.is-fading {
+    transform: translateY(10px);
+    opacity: 0;
+}

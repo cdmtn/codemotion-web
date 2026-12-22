@@ -1,0 +1,30 @@
+@import url("variables.css");
+@import url("./components/header.css");
+@import url("global.css");
+@import url("./components/hero.css");
+@import url("./components/features.css");
+@import url("./components/wdy.css");
+@import url("./components/dl.css");
+@import url("./components/footer.css");
+@import url("./components/scrollbar.css");
+
+@import url("./components/dl-page/hero.css");
+
+@import url("./components/docs-page/sidebar.css");
+@import url("./components/docs-page/content.css");
+
+@import url("md.css");
+
+@import url("transition.css");
+
+html {
+    height: 100vh;
+}
+
+body {
+    margin: 0;
+    background: var(--body-color);
+    color: var(--text-color);
+    font-family: var(--default-font);
+    height: 100vh;
+}

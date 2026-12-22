@@ -1,0 +1,19 @@
+use { parseMD } from "../../../src/md-parser"
+use { formatDate } from "../../tools/helpers"
+
+export async func formatDocumentationData(data: object): object {
+    const name = data.name
+    const content = await parseMD(data.content)
+    const category = data.category
+    const date = formatDate(data.date, true)
+
+    return {
+        name: name,
+        content: content,
+        category: category,
+        date: date
+    }
+}
+export func formatDocName(str: string): string {
+    return str.trim().replace(/\s+/g, "-").toLowerCase();
+}

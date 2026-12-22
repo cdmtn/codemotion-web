@@ -1,0 +1,37 @@
+:root {
+    --body-color: rgb(20, 20, 20);
+    --body-color-darker: rgb(15, 15, 15);
+    --text-color: white;
+    --border-color: #262626;
+
+    --default-font: "MedeoSans";
+    --second-font: "Handjet";
+
+    --blue-gradient: linear-gradient(41deg, var(--color-blue), var(--color-aqua));
+    --purple-gradient: linear-gradient(41deg, var(--color-purple), var(--color-red));
+    
+    --color-aqua: #30EBF6;
+    --color-blue: #2C76FF;
+    --color-purple: #af1aff;
+    --color-red: #f5313e;
+    --color-green: #2fd073;
+    --color-warn: rgb(255, 188, 53);
+
+    --header-h: 40px;
+    --docs-sidebar-w: 280px;
+
+    --medium-shadow: #00000070 0px 0px 50px 0px;
+
+    --transition-timing: 0.1s;
+    --transition-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+@font-face {
+    font-family: 'MedeoSans';
+    src: url('/public/fonts/MedeoSans.ttf');
+}
+
+@font-face {
+    font-family: 'Handjet';
+    src: url('/public/fonts/Handjet.ttf');
+}

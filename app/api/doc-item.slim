@@ -1,0 +1,65 @@
+use { Response } from "../structures/response"
+use fs from "node:fs/promises"
+
+export async func GetDocItem(name: string) {
+        const DOCS_PATH = "./app/public/docs";
+
+        try {
+            if (!/^[a-z0-9-]+$/i.test(name)) {
+                return Response.new({
+                    ok: false,
+                    msg: "Invalid documentation name"
+                });
+            }
+
+            const FILE_PATH = `${DOCS_PATH}/${name}.md`;
+
+            const data = await fs.readFile(FILE_PATH, {
+                encoding: "utf-8"
+            });
+
+            const match = data.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+
+            if (!match) {
+                return Response.new({
+                    ok: false,
+                    msg: "Invalid documentation format"
+                });
+            }
+
+            const metadata = {};
+
+            match[1].split(/\r?\n/).forEach(line => {
+                const separator = line.indexOf(":");
+
+                if (separator === -1) return;
+
+                const key = line.slice(0, separator).trim();
+                let value = line.slice(separator + 1).trim();
+
+                if (!isNaN(value) && value !== "") {
+                    value = Number(value);
+                }
+
+                metadata[key] = value;
+            });
+
+            return Response.new({
+                ok: true,
+                msg: {
+                    ...metadata,
+                    content: data.slice(match[0].length).trim()
+                }
+            });
+
+        } catch (err) {
+            if (err.code !== "ENOENT") {
+                console.error(err);
+            }
+
+            return Response.new({
+                ok: false,
+                msg: "Documentation not found"
+            });
+        }
+}

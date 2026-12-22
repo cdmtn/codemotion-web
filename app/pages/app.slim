@@ -1,0 +1,41 @@
+use { Router, navigate } from @slim/router
+use { setVeil, runTransition, flashVeil } from "../src/transition"
+
+use { MainPage } from "./main-page"
+use { DLPage } from "./dl-page"
+use { DocsPage } from "./docs-page"
+
+const routes = {
+    "/download": DLPage,
+    "/documentation/:name": DocsPage,
+    "/documentation": DocsPage,
+    "*": MainPage
+}
+
+export component App(props) {
+    onMount(el => {
+        if (typeof window === "undefined") return
+
+        setVeil(el.querySelector(".page-veil"))
+
+        document.addEventListener("click", (e) => {
+            const a = e.target.closest ? e.target.closest("a[href]") : null
+            if (!a) return
+
+            const href = a.getAttribute("href")
+            if (!href || href.startsWith("#") || href.startsWith("http") || a.target == "_blank") return
+            if (href == location.pathname + location.search) return
+
+            e.preventDefault()
+            runTransition(() => navigate(href))
+        }, true)
+
+        window.addEventListener("popstate", flashVeil)
+    })
+
+    return
+        <div class="page-stack">
+            <Router routes=${routes} />
+            <div class="page-veil"></div>
+        </div>
+}

@@ -1,0 +1,74 @@
+.hero-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: radial-gradient(circle farthest-corner at 50% 200%, color-mix(var(--color-blue), transparent 80%) 0%, transparent 100%);
+    border-bottom: 1px solid var(--border-color);
+
+    .hero {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        width: 80%;
+
+        .hero-title {
+            margin-top: auto;
+            font-size: 100px;
+            font-weight: 500;
+            letter-spacing: -10px;
+
+            span.blue-gradient {
+                font-size: 115px;
+                line-height: 1.2;
+                vertical-align: -5px;
+                letter-spacing: -18px;
+                display: inline-block;
+                padding: 0px 30px 0px 0px;
+                margin-left: -10px;
+            }
+        }
+
+        .hero-description {
+            font-size: 25px;
+            text-align: center;
+            opacity: .5;
+            letter-spacing: -1px;
+        }
+
+        .hero-oimages {
+            display: flex;
+            align-items: center;
+            gap: 350px;
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+
+            img {
+                width: 400px;
+                border-radius: 5px;
+                border: 1px solid var(--border-color);
+                pointer-events: none;
+                mask-image: linear-gradient(180deg, black 10%, transparent 80%);
+                opacity: .5;
+            }
+        }
+
+        .hero-image {
+            margin-top: auto;
+            margin-bottom: -37px;
+            width: 700px;
+            z-index: 1;
+            pointer-events: none;
+
+            img {
+                width: 700px;
+                display: block;
+                border-radius: 10px;
+                border: 1px solid var(--border-color);
+                box-shadow: var(--medium-shadow);
+            }
+        }
+    }
+}

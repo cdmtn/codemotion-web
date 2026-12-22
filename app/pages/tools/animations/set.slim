@@ -1,0 +1,244 @@
+export struct AnimationStruct {
+    el: element
+    duration?: float
+    smooth?: bool
+    delay?: float
+    waitForUserScroll?: bool
+}
+
+export struct ModifyStruct {
+    fromValue: float
+    toValue: float
+    property: string
+}
+
+export class AnimationSet {
+    #visible = null
+
+    constructor(props: AnimationStruct) {
+        this.el = props.el
+        this.duration = props.duration ? props.duration : 1000
+        this.smooth = props.smooth ? props.smooth : false
+        this.delay = props.delay ? props.delay : 0
+        this.waitForUserScroll = props.waitForUserScroll ? props.waitForUserScroll : false
+    }
+
+    // Resolves once the animations may start: right away, or with `waitForUserScroll`
+    // when the user has scrolled the element into view (10% above the bottom edge of
+    // the screen). Every method of this set shares the same wait, so chained
+    // animations start together.
+    #whenVisible() {
+        if (!this.waitForUserScroll || typeof IntersectionObserver === "undefined") {
+            return Promise.resolve()
+        }
+
+        if (this.#visible == null) {
+            this.#visible = new Promise((resolve) => {
+                const observer = new IntersectionObserver((entries) => {
+                    if (entries.some((entry) => entry.isIntersecting)) {
+                        observer.disconnect()
+                        resolve()
+                    }
+                }, { rootMargin: "0px 0px -10% 0px" })
+
+                observer.observe(this.el)
+            })
+        }
+
+        return this.#visible
+    }
+
+    #modify(props) {
+        const delay = this.delay ?? 0;
+
+        const apply = (value) => {
+            if (props.property.includes(":")) {
+                const [cssProperty, transform] = props.property.split(":");
+                this.el.style[cssProperty] = `${transform}(${value}px)`;
+            } else {
+                this.el.style[props.property] = value.toString();
+            }
+        };
+
+        const startAnimation = () => {
+            const startTime = performance.now();
+
+            const fromValue = props.fromValue;
+            const toValue = props.toValue;
+            const property = props.property;
+
+            const animate = (currentTime) => {
+                const progress = Math.min(
+                    (currentTime - startTime) / this.duration,
+                    1
+                );
+
+                const easedProgress = progress * progress * (3 - 2 * progress);
+
+                const value = fromValue + (toValue - fromValue) *
+                    (this.smooth ? easedProgress : progress);
+
+                apply(value);
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                }
+            };
+
+            requestAnimationFrame(animate);
+        };
+
+        // Show the starting state now, so the element doesn't sit in its final
+        // state while it waits for the scroll or the delay.
+        apply(props.fromValue);
+
+        this.#whenVisible().then(() => {
+            if (delay > 0) {
+                setTimeout(startAnimation, delay);
+            } else {
+                startAnimation();
+            }
+        });
+    }
+
+    #whenReady(run) {
+        if (typeof window === "undefined") return
+
+        if (this.el && this.el.isConnected) {
+            run()
+        } else {
+            requestAnimationFrame(run)
+        }
+    }
+
+    fadeIn() {
+        if (typeof window === "undefined") return this;
+
+        this.#whenReady(() => {
+            const measured = parseFloat(getComputedStyle(this.el).opacity);
+            const targetOpacity = Number.isFinite(measured) ? measured : 1;
+
+            this.el.style.opacity = "0";
+
+            this.#modify({
+                fromValue: 0,
+                toValue: targetOpacity,
+                property: "opacity"
+            });
+        });
+
+        return this;
+    }
+    slideIn() {
+        if (typeof window === "undefined") return this
+
+        this.#whenReady(() => {
+            const measured = new DOMMatrixReadOnly(getComputedStyle(this.el).transform).m42
+
+            this.#modify({
+                fromValue: 20,
+                toValue: Number.isFinite(measured) ? measured : 0,
+                property: "transform:translateY"
+            })
+        })
+
+        return this
+    }
+
+    changeText(textArray: string[]) {
+        if (typeof window === "undefined") return this
+
+        const host = this.el
+        const initial = host.textContent.trim() || textArray[0]
+        const phrases = [...new Set([initial, ...textArray])]
+
+        if (sizeof phrases < 2) {
+            host.textContent = initial
+            return this
+        }
+
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        const speed = Math.min(800, this.duration * 0.45)
+        const glide = "cubic-bezier(0.65, 0, 0.35, 1)"
+        const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+        host.textContent = "​"
+        Object.assign(host.style, {
+            display: "inline-block",
+            position: "relative",
+            whiteSpace: "nowrap",
+            clipPath: "inset(0 -0.2em 0 -0.2em)"
+        })
+
+        const createPhrase = (text) => {
+            const phrase = document.createElement("span")
+            phrase.textContent = text
+            Object.assign(phrase.style, {
+                position: "absolute",
+                top: "0",
+                right: "0",
+                whiteSpace: "nowrap",
+                willChange: "transform, opacity, filter"
+            })
+            host.appendChild(phrase)
+            return phrase
+        }
+        const fitTo = (phrase) => {
+            host.style.width = `${phrase.getBoundingClientRect().width}px`
+        }
+
+        let current = createPhrase(initial)
+        fitTo(current)
+
+        const swap = async (text) => {
+            const previous = current
+            const next = createPhrase(text)
+            current = next
+            previous.setAttribute("aria-hidden", "true")
+            fitTo(next)
+
+            if (reduced) {
+                previous.remove()
+                return
+            }
+
+            // Both phrases move together by exactly one line (100% of their own height)
+            // with the same timing, so the new one rides directly below the old one and
+            // they never cover each other. The host clips everything outside its line.
+            const roll = { duration: speed, easing: glide, fill: "both" }
+            const leave = previous.animate([
+                { transform: "translateY(0)", opacity: 1, filter: "blur(0px)" },
+                { transform: "translateY(-100%)", opacity: 0, filter: "blur(8px)" }
+            ], roll)
+            const enter = next.animate([
+                { transform: "translateY(100%)", opacity: 0, filter: "blur(8px)" },
+                { transform: "translateY(0)", opacity: 1, filter: "blur(0px)" }
+            ], roll)
+
+            await Promise.all([leave.finished, enter.finished])
+            previous.remove()
+        }
+
+        const run = async () => {
+            await document.fonts.ready
+            fitTo(current)
+            host.style.transition = reduced ? "none" : `width ${speed}ms ${glide}`
+
+            await this.#whenVisible()
+            await wait(this.delay)
+
+            let index = 0
+
+            while (host.isConnected) {
+                await wait(this.duration)
+                if (document.hidden) continue
+
+                index = (index + 1) % sizeof phrases
+                await swap(phrases[index])
+            }
+        }
+
+        run()
+        return this
+    }
+}

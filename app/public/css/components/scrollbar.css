@@ -1,0 +1,18 @@
+.os-theme-afl.os-scrollbar {
+    --os-size: 5px;
+    --os-padding-axis: 45px;
+    --os-padding-perpendicular: 2px;
+
+    --os-handle-bg: color-mix(var(--body-color), var(--text-color) 30%);
+    --os-handle-bg-hover: color-mix(var(--body-color), var(--text-color) 50%);
+    --os-handle-bg-active: color-mix(var(--body-color), var(--text-color) 80%);
+
+    --os-handle-border-radius: 10px;
+    --os-track-bg: transparent;
+
+    z-index: 8!important;
+}
+
+.os-theme-afl.os-scrollbar-vertical .os-scrollbar-handle {
+    margin-right: 5px;
+}

@@ -1,0 +1,56 @@
+let veilEl = null
+const FADE_MS = 100
+
+export func setVeil(el) {
+    veilEl = el
+}
+
+export func runTransition(apply) {
+    if (typeof window === "undefined" || !veilEl) {
+        apply()
+        return
+    }
+
+    veilEl.classList.add("show")
+
+    setTimeout(() => {
+        try {
+            apply()
+        } finally {
+            setTimeout(() => { veilEl.classList.remove("show") }, 30)
+        }
+    }, FADE_MS)
+}
+
+export func flashVeil() {
+    if (!veilEl || typeof window === "undefined") return
+
+    veilEl.style.transition = "none"
+    veilEl.classList.add("show")
+    void veilEl.offsetHeight
+
+    setTimeout(() => {
+        veilEl.style.transition = ""
+        void veilEl.offsetHeight
+        veilEl.classList.remove("show")
+    }, FADE_MS)
+}
+
+export func runContentTransition(apply) {
+    const area = typeof document != "undefined" ? document.querySelector(".main") : null
+
+    if (!area) {
+        apply()
+        return
+    }
+
+    area.classList.add("is-fading")
+
+    setTimeout(() => {
+        try {
+            apply()
+        } finally {
+            setTimeout(() => area.classList.remove("is-fading"), 30)
+        }
+    }, FADE_MS)
+}

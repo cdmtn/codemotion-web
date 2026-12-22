@@ -1,0 +1,65 @@
+.wdy {
+    .wdy-cards {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-top: 40px;
+    }
+
+    .wdy-card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+
+        .wdy-card__title {
+            font-size: 25px;
+            letter-spacing: -1px;
+            font-weight: 500;
+        }
+        .wdy-card__description {
+            font-size: 15px;
+            opacity: .5;
+        }
+
+        & > svg {
+            --grid-color: var(--border-color);
+
+            background-color: var(--body-color);
+            background-image: 
+                repeating-linear-gradient(
+                    to right, 
+                    transparent 0, 
+                    transparent 1.5px, 
+                    var(--body-color) 1.5px,
+                    var(--body-color) 5px, 
+                    transparent 5px, 
+                    transparent 6.666666666666667px), 
+                        repeating-linear-gradient(
+                            to bottom, 
+                            transparent 0, 
+                            transparent 1.5px, 
+                            var(--body-color) 1.5px, 
+                            var(--body-color) 5px, 
+                            transparent 5px, 
+                            transparent 5px
+                        ), 
+                            linear-gradient(
+                                to bottom, 
+                                var(--grid-color) 0.6px, 
+                                transparent 0.6px
+                            ), 
+                                linear-gradient(
+                                    to right, 
+                                    var(--grid-color) 0.6px, 
+                                    transparent 0.6px
+                                );
+            background-size: 100% 100%, 100% 100%, 20px 20px, 20px 20px;
+            background-position: 0 0, 0 0, 0 -0.2px, -0.2px 0;
+            width: 100%;
+            height: 300px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+    }
+}

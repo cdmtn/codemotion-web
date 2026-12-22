@@ -1,0 +1,235 @@
+use { currentDocumentationSelected } from "../../../states/docs"
+use { formatDocumentationData, formatDocName } from "./helpers"
+use { pageData } from "../../../src/page-data"
+use { initScrollbar } from "../../../src/scrollbar"
+use { navigate } from @slim/router
+
+export component DocsSidebarComponent() {
+    const docsResponse = pageData("docs")
+
+    if (!docsResponse?.ok || !docsResponse.msg) {
+        return
+    }
+
+    const data = docsResponse.msg
+    const categories = data.categories ?? []
+    const docs = data.docs ?? []
+
+    const categoryLabel = {}
+    categories.forEach(c => { categoryLabel[c.id] = c.label })
+
+    const selectDoc = async (doc, targetEl) => {
+        currentDocumentationSelected = await formatDocumentationData(doc)
+
+        document.querySelectorAll(".docs-item").forEach(item => {
+            item.classList.remove("active")
+        })
+
+        if (targetEl) targetEl.classList.add("active")
+
+        navigate(`/documentation/${formatDocName(doc.filename)}`)
+    }
+
+    onMount((root) => {
+        if (typeof window === "undefined") return
+
+        const input = root.querySelector(".docs-search__input")
+        const section = root.querySelector(".docs-section")
+        const results = root.querySelector(".docs-results")
+        const scrollArea = root.querySelector(".docs-sidebar__content")
+
+        if (!input || !section || !results) return
+
+        if (scrollArea) initScrollbar(scrollArea)
+
+        const toPlainText = (md) => (md ?? "")
+            .replace(/```(\w*)\r?\n?/g, " ")
+            .replace(/`([^`]*)`/g, "$1")
+            .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+            .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+            .replace(/[*_~#>|]/g, " ")
+            .replace(/\s+/g, " ")
+            .trim()
+
+        const escapeHTML = (s) => s.replace(/[&<>"']/g, (c) => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            "\"": "&quot;",
+            "'": "&#39;"
+        })[c])
+
+        const index = docs.map(doc => {
+            const plain = toPlainText(doc.content)
+
+            return {
+                doc: doc,
+                name: doc.name ?? "",
+                category: categoryLabel[doc.category] ?? "",
+                nameLC: (doc.name ?? "").toLowerCase(),
+                descLC: (doc.description ?? "").toLowerCase(),
+                text: plain,
+                textLC: plain.toLowerCase()
+            }
+        })
+
+        const scoreEntry = (terms, entry) => {
+            let score = 0
+
+            for (const term of terms) {
+                let termScore = 0
+
+                if (entry.nameLC.includes(term)) {
+                    termScore += 100
+                    if (entry.nameLC.startsWith(term)) termScore += 50
+                }
+
+                if (entry.descLC.includes(term)) termScore += 30
+                if (entry.textLC.includes(term)) termScore += 10
+
+                if (termScore === 0) return 0
+
+                score += termScore
+            }
+
+            return score
+        }
+
+        const buildPattern = (terms) => terms
+            .map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+            .filter(Boolean)
+            .join("|")
+
+        const highlight = (text, pattern) => {
+            const escaped = escapeHTML(text)
+
+            if (!pattern) return escaped
+
+            return escaped.replace(new RegExp(`(${pattern})`, "gi"), "<mark>$1</mark>")
+        }
+
+        const makeSnippet = (entry, terms, pattern) => {
+            if (!entry.text) return ""
+
+            let pos = -1
+
+            for (const term of terms) {
+                const p = entry.textLC.indexOf(term)
+                if (p !== -1 && (pos === -1 || p < pos)) pos = p
+            }
+
+            if (pos === -1) return ""
+
+            const start = Math.max(0, pos - 60)
+            const end = Math.min(entry.text.length, pos + 80)
+
+            let snippet = entry.text.slice(start, end).trim()
+
+            if (start > 0) snippet = `… ${snippet}`
+            if (end < entry.text.length) snippet = `${snippet} …`
+
+            return highlight(snippet, pattern)
+        }
+
+        const render = (raw) => {
+            const query = raw.trim().toLowerCase()
+
+            if (!query) {
+                section.style.display = ""
+                results.style.display = "none"
+                results.replaceChildren()
+                return
+            }
+
+            const terms = query.split(/\s+/).filter(Boolean)
+            const pattern = buildPattern(terms)
+
+            const matches = []
+
+            for (const entry of index) {
+                const score = scoreEntry(terms, entry)
+                if (score > 0) matches.push({ entry, score })
+            }
+
+            matches.sort((a, b) => b.score - a.score)
+
+            section.style.display = "none"
+            results.style.display = ""
+            results.replaceChildren()
+
+            if (!matches.length) {
+                const empty = document.createElement("div")
+                empty.className = "docs-results__empty"
+                empty.textContent = `No results for “${raw.trim()}”`
+                results.appendChild(empty)
+                return
+            }
+
+            for (const { entry } of matches) {
+                const item = document.createElement("div")
+                item.className = "docs-item docs-result"
+
+                const title = document.createElement("div")
+                title.className = "docs-result__title"
+                title.innerHTML = highlight(entry.name, pattern)
+                item.appendChild(title)
+
+                if (entry.category) {
+                    const cat = document.createElement("div")
+                    cat.className = "docs-result__category"
+                    cat.textContent = entry.category
+                    item.appendChild(cat)
+                }
+
+                const snippet = makeSnippet(entry, terms, pattern)
+
+                if (snippet) {
+                    const snip = document.createElement("div")
+                    snip.className = "docs-result__snippet"
+                    snip.innerHTML = snippet
+                    item.appendChild(snip)
+                }
+
+                item.addEventListener("click", () => selectDoc(entry.doc, item))
+
+                results.appendChild(item)
+            }
+        }
+
+        let timer
+
+        input.addEventListener("input", () => {
+            clearTimeout(timer)
+            timer = setTimeout(() => render(input.value), 120)
+        })
+    })
+
+    return
+        <div class="docs-sidebar">
+            <div class="&__content">
+                <div class="docs-section">
+                    ${categories.map(category => {
+                        const categoryDocs = docs.filter(doc => doc.category == category.id)
+
+                        if (!categoryDocs.length) return
+
+                        return
+                            <div class="docs-category">${category.label}</div>
+
+                            <div class="docs-items">
+                                ${categoryDocs.map(doc => {
+                                    return
+                                        <div class="docs-item" onClick="${(ev) => selectDoc(doc, ev.target)}">${doc.name}</div>
+                                })}
+                            </div>
+                    })}
+                </div>
+
+                <div class="docs-results" style="display: none;"></div>
+            </div>
+
+            <div class="docs-search">
+                <input class="docs-search__input" type="text" placeholder="Search documentation…" autocomplete="off" spellcheck="false" />
+            </div>
+        </div>
+}

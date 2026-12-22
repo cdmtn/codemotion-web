@@ -1,0 +1,49 @@
+use { currentDocumentationSelected } from "../../../states/docs"
+use { formatDocumentationData } from "./helpers"
+use { getUnixTimestamp } from "../../tools/helpers"
+use { initScrollbar } from "../../../src/scrollbar"
+
+export component DocsContentComponent(params) {
+    const currentDocName = params.name ? params.name : null
+
+    onMount(async el => {
+        if (typeof window === "undefined") return
+
+        if (currentDocName != null) {
+            try {
+                const res = await fetch(`/api/docs/${encodeURIComponent(currentDocName)}`)
+
+                if (res.ok) {
+                    const item = await res.json()
+                    currentDocumentationSelected = await formatDocumentationData(item.msg)
+                }
+            } catch (e) {
+                currentDocumentationSelected = await formatDocumentationData({
+                    name: "No documentation finded",
+                    content: `The documentation file "${currentDocName}" cannot be found. If you are certain that this file exists, please contact support.`,
+                    category: "",
+                    date: getUnixTimestamp()
+                })
+            }
+        }
+
+        await initScrollbar(el.querySelector(".docs-content__content"))
+    })
+
+    return 
+        <div class="docs-content">
+            <div class="&__topbar">
+                <div class="&-title">${currentDocumentationSelected.name}</div>
+                <div class="&-category">${currentDocumentationSelected.category}</div>
+            </div>
+
+            <div class="&__content" id="md-content">
+                ${currentDocumentationSelected.content}
+
+                <div class="md-date">${sizeof currentDocumentationSelected.date == 0 
+                    ? ""
+                    : `Last updated: ${currentDocumentationSelected.date}`
+                }</div>
+            </div>
+        </div>
+}

@@ -1,0 +1,11 @@
+export func pageData(key: string) {
+    const direct = provideData(key)
+
+    if (direct != null) return direct
+
+    if (typeof window != "undefined" && window.__slimStore && Object.hasOwn(window.__slimStore, key)) {
+        return window.__slimStore[key]
+    }
+
+    return null
+}

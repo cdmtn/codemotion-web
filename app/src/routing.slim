@@ -1,0 +1,49 @@
+use { currentDocumentationSelected } from "../states/docs"
+
+func parseLocation() {
+    const documentationPattern = /^\/documentation\/([^/]+)\/([^/]+)\/?$/
+    const match = window.location.pathname.match(documentationPattern)
+
+    const category = match ? decodeURIComponent(match[1]) : null
+    const name = match ? decodeURIComponent(match[2]) : null
+
+    return { category, name }
+}
+
+export func syncUrl() {
+    if (typeof window === "undefined") return
+
+    const category = currentDocumentationSelected.category
+    const name = currentDocumentationSelected.name
+
+    if (!category || !name) {
+        window.history.replaceState({}, "", "/")
+        return
+    }
+
+    window.history.replaceState(
+        {},
+        "",
+        `/documentation/${encodeURIComponent(category)}/${encodeURIComponent(name)}`
+    )
+}
+
+export func applyLocation() {
+    if (typeof window === "undefined") return
+
+    const loc = parseLocation()
+
+    if (!loc.category || !loc.name) return
+}
+
+export func initRouting() {
+    if (typeof window === "undefined") return
+
+    setTimeout(() => {
+        applyLocation()
+    }, 0)
+
+    window.addEventListener("popstate", () => {
+        applyLocation()
+    })
+}

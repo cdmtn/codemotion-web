@@ -1,0 +1,110 @@
+let markedReady = null
+
+async func setupMarked() {
+    const { marked } = await import("/vendor/marked/lib/marked.esm.js");
+    const { default: hljs } = await import("/vendor/highlight.js/es/core.js");
+
+    const javascript = await import("/vendor/highlight.js/es/languages/javascript.min.js");
+    const typescript = await import("/vendor/highlight.js/es/languages/typescript.min.js");
+    const css = await import("/vendor/highlight.js/es/languages/css.min.js");
+    const xml = await import("/vendor/highlight.js/es/languages/xml.min.js");
+    const json = await import("/vendor/highlight.js/es/languages/json.min.js");
+    const bash = await import("/vendor/highlight.js/es/languages/bash.min.js");
+    const plaintext = await import("/vendor/highlight.js/es/languages/plaintext.min.js");
+
+    hljs.registerLanguage("javascript", javascript.default);
+    hljs.registerLanguage("js", javascript.default);
+
+    hljs.registerLanguage("typescript", typescript.default);
+    hljs.registerLanguage("ts", typescript.default);
+
+    hljs.registerLanguage("css", css.default);
+    hljs.registerLanguage("html", xml.default);
+    hljs.registerLanguage("xml", xml.default);
+    hljs.registerLanguage("json", json.default);
+
+    hljs.registerLanguage("bash", bash.default);
+    hljs.registerLanguage("txt", plaintext.default);
+
+    marked.use({
+        hooks: {
+            postprocess(html) {
+                return html
+                    .replaceAll(
+                        /<table>/g,
+                        '<div class="md-table-wrapper"><table>'
+                    )
+                    .replaceAll(
+                        /<\/table>/g,
+                        '</table></div>'
+                    );
+            }
+        },
+
+        extensions: [
+            {
+                name: "tblock",
+                level: "block",
+
+                start(src) {
+                    return src.indexOf(":::");
+                },
+
+                tokenizer(src) {
+                    const opening = /^:::(note|warning|danger|success)[ \t]*\r?\n/.exec(src);
+
+                    if (!opening) return;
+
+                    const blockType = opening[1];
+                    const contentStart = opening[0].length;
+                    const content = src.slice(contentStart);
+
+                    // Find closing ::: at the end of a line
+                    const closing = /(?:^|\r?\n)[ \t]*:::[ \t]*(?=\r?\n|$)/gm;
+
+                    const match = closing.exec(content);
+
+                    if (!match) return;
+
+                    const blockContent = content.slice(0, match.index);
+
+                    const rawEnd = contentStart + match.index + match[0].length;
+
+                    return {
+                        type: "tblock",
+                        raw: src.slice(0, rawEnd),
+                        blockType,
+                        tokens: this.lexer.blockTokens(blockContent)
+                    };
+                },
+
+                renderer(token) {
+                    return `<div class="md-tblock md-${token.blockType}">
+                        ${this.parser.parse(token.tokens)}
+                    </div>`;
+                }
+            }
+        ]
+    });
+
+    return { marked, hljs };
+}
+
+export async func parseMD(content: string) {
+    if (typeof window === "undefined") return;
+
+    if (!markedReady) markedReady = setupMarked();
+
+    const { marked, hljs } = await markedReady;
+
+    const result = marked.parse(content);
+
+    const element = document.createElement("div");
+    element.innerHTML = result;
+
+    element.querySelectorAll("pre code").forEach(el => {
+        hljs.highlightElement(el);
+    });
+
+    return element;
+}

@@ -1,0 +1,122 @@
+.btn-default {
+    background: color-mix(var(--text-color), transparent 90%);
+    color: var(--text-color);
+    font-size: 15px;
+    padding: 3px 10px;
+    border-radius: 5px;
+    transition: .2s;
+
+    &:hover {
+        cursor: pointer;
+        background: color-mix(var(--text-color), transparent 80%);
+    }
+}
+.btn-default-filled, .btn-default.active {
+    background: var(--text-color);
+    color: var(--body-color);
+    font-size: 15px;
+    padding: 3px 10px;
+    border-radius: 5px;
+}
+
+.pseudo-link {
+    transition: .2s;
+
+    &:hover {
+        opacity: .5;
+        cursor: pointer;
+    }
+}
+
+/*  */
+
+.main {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    .wrapper {
+        max-width: 1440px;
+        width: 100%;
+    }
+
+    .divider {
+        width: -webkit-fill-available;
+        border: 1px solid var(--border-color);
+    }
+}
+
+.second-font {
+    font-family: var(--second-font);
+}
+
+.blue-gradient {
+    background: var(--blue-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.purple-gradient {
+    background: var(--purple-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.italic {
+    font-style: italic;
+}
+
+.translucent {
+    opacity: .5;
+}
+
+.bold {
+    font-weight: 500;
+}
+
+/*  */
+
+.page {
+    padding: 40px;
+}
+
+.page-title {
+    font-size: 80px;
+    letter-spacing: -5px;
+    width: fit-content;
+    border-bottom: 5px solid var(--border-color);
+}
+
+.page-description {
+    font-size: 20px;
+    margin-top: 30px;
+    opacity: .5;
+    letter-spacing: -1px;
+    max-width: 70%;
+}
+
+.page-fs {
+    position: relative;
+    min-height: 100%;
+    width: 100%;
+    overflow: hidden;
+}
+
+/*  */
+
+.non-active {
+    opacity: .2!important;
+    pointer-events: none;
+}
+
+.failed-box {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: .5;
+    font-size: 70px;
+    font-weight: 500;
+    letter-spacing: -5px;
+}

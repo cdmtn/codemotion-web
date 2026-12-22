@@ -1,0 +1,22 @@
+use { GithubIcon } from "../../../icons/github"
+use { ExternalLinkIcon } from "../../../icons/external-link"
+use { winHrefHandle } from "../../tools/helpers"
+use { AnimationSet } from "../../tools/animations/set"
+
+export component DLComponent() {
+    onMount((el) => {
+        new AnimationSet({ el: el, smooth: true, waitForUserScroll: true })
+            .fadeIn()
+    })
+    
+    return
+        <div class="dl page">
+            <div class="page-title">Download now</div>
+            <div class="page-description blue-gradient italic">Create anytime</div>
+
+            <div class="&-buttons">
+                <div class="btn-default" onClick="${() => { winHrefHandle("/download", true) }}">${ExternalLinkIcon({ size: 20 })} Download IDE</div>
+                <div class="btn-default" onClick="${() => { winHrefHandle("/github") }}">${GithubIcon({ size: 20 })} Visit on GitHub</div>
+            </div>
+        </div>
+}

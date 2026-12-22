@@ -1,0 +1,34 @@
+.footer {
+    background: var(--body-color-darker);
+    width: -webkit-fill-available;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 15px;
+
+    .footer-section {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+
+        .footer-section__cr {
+            opacity: .5;
+
+            &::before {
+                content: '©';
+                margin-right: 5px;
+            }
+        }
+
+        .footer-section__link {
+            opacity: .5;
+            transition: .2s;
+
+            &:hover {
+                opacity: 1;
+                cursor: pointer;
+            }
+        }
+    }
+}

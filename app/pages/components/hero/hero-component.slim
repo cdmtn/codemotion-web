@@ -1,0 +1,38 @@
+use { AnimationSet } from "../../tools/animations/set"
+
+export component HeroComponent() {
+    onMount((el) => {
+        el.querySelectorAll(".hero-oimages img").forEach((i, index) => {
+            const delay = index == 0 ? 0 : index * 500
+
+            new AnimationSet({ el: i, smooth: true, delay: delay })
+                .fadeIn()
+                .slideIn()
+        })
+
+        new AnimationSet({ el: el.querySelector(".hero-title__phrase"), duration: 2000 })
+            .changeText(["Code", "Develop", "Use"])
+    })
+
+    return
+        <div class="hero-wrapper page-fs">
+            <div class="hero">
+                <div class="&-title">
+                    <span class="&__phrase"></span> for the <span class="blue-gradient italic">Web</span>
+                </div>
+                <div class="&-description">
+                    An Open-Source code editor made for frontend and full-stack web development. 
+                    Built-in preview, hot reload, and framework support — so you spend 
+                    less time configuring and more time building.
+                </div>
+
+                <div class="&-oimages">
+                    <img src="/public/media/vscode-interface.webp">
+                    <img src="/public/media/webstorm-interface.webp">
+                </div>
+                <div class="&-image">
+                    <img src="/public/media/app-screenshot.webp">
+                </div>
+            </div>
+        </div>
+}

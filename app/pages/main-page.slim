@@ -1,0 +1,39 @@
+use { HeaderComponent } from "./components/header/header-component"
+use { HeroComponent } from "./components/hero/hero-component"
+use { FeaturesComponent } from "./components/features/features-component"
+use { WDYComponent } from "./components/wdy/wdy-component"
+use { DLComponent } from "./components/dl/dl-component"
+use { FooterComponent } from "./components/footer/footer-component"
+
+use { initScrollbar } from "../src/scrollbar"
+use { initRouting } from "../src/routing"
+
+export component MainPage(props) {
+    onMount(async () => {
+        await initScrollbar()
+        initRouting()
+    })
+
+    return
+        <div>
+            ${HeaderComponent()}
+
+            <div class="main">
+                ${HeroComponent()}
+
+                <div class="wrapper">
+                    ${FeaturesComponent()}
+                </div>
+                <div class="divider"></div>
+                <div class="wrapper">
+                    ${WDYComponent()}
+                </div>
+                <div class="divider"></div>
+                <div class="wrapper">
+                    ${DLComponent()}
+                </div>
+
+                ${FooterComponent()}
+            </div>   
+        </div>
+}

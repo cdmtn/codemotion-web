@@ -1,0 +1,91 @@
+use { AnimationSet } from "../../tools/animations/set"
+
+use { WindowsIcon } from "../../../icons/windows"
+use { AppleIcon } from "../../../icons/apple"
+use { LinuxIcon } from "../../../icons/linux"
+
+use { winHrefHandle } from "../../tools/helpers"
+use { pageData } from "../../../src/page-data"
+
+export component DLHeroComponent() {
+    onMount((el) => {
+        const title = el.querySelector(".dl-hero__title")
+        const desc = el.querySelector(".dl-hero__description")
+        const buttons = el.querySelectorAll(".dl-hero__buttons .btn-default")
+        const methodBox = el.querySelector(".dl-hero__method")
+
+        new AnimationSet({ el: title, smooth: true })
+            .fadeIn()
+            .slideIn()
+        new AnimationSet({ el: desc, smooth: true, delay: 200 })
+            .fadeIn()
+            .slideIn()
+        new AnimationSet({ el: methodBox, smooth: true, delay: 500 })
+            .fadeIn()
+            .slideIn()
+
+        buttons.forEach((b, index) => {
+            new AnimationSet({ el: b, smooth: true, delay: index * 150 })
+                .fadeIn()
+        })
+    })
+
+    const releases = pageData("releases")
+    const platforms = (releases?.ok && releases.msg && releases.msg.platforms)
+        ? releases.msg.platforms
+        : { windows: [], mac: [], linux: [] }
+
+    const methods = [
+        {
+            "id": 0,
+            "name": "Windows",
+            "icon": WindowsIcon,
+            "releases": platforms.windows ?? []
+        },
+        {
+            "id": 1,
+            "name": "MacOS",
+            "icon": AppleIcon,
+            "releases": platforms.mac ?? []
+        },
+        {
+            "id": 2,
+            "name": "Linux",
+            "icon": LinuxIcon,
+            "releases": platforms.linux ?? []
+        }
+    ]
+
+    state method = methods[0].id;
+    
+    return 
+        <div class="dl-hero page-fs">
+            <div class="&__title">Download now</div>
+            <div class="&__description">Download all releases at once from GitHub, covering all platforms</div>
+
+            <div class="&__buttons">
+                ${methods.map(m => {
+                    return 
+                        <div class="btn-default ${method == m.id ? "active" : ""}" onClick="${() => method = m.id}">
+                            ${m.icon({ size: 20, color: method == m.id ? "var(--body-color)": "var(--text-color)" })} ${m.name}
+                        </div>
+                })}
+            </div>
+
+            <div class="&__method">
+                <div class="&-title">${methods[method].icon({ size: 15 })} ${methods[method].name}</div>
+
+                ${sizeof methods[method].releases > 0 ? methods[method].releases.map(r => {
+                    return
+                        <div class="&-section">
+                            <div class="&__title">${r.name}</div>
+                            <div class="btn-default" onClick="${() => winHrefHandle(r.url)}">Download from GitHub</div>
+                        </div>
+                }) : 
+                        <div class="&-section">
+                            <div class="&__title">No releases for this platform</div>
+                        </div>
+                    }
+            </div>
+        </div>
+}
