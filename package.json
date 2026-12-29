@@ -13,7 +13,8 @@
 	"type": "module",
 	"main": "index.js",
 	"scripts": {
-		"test": "test"
+		"test": "test",
+		"start": "slmc server"
 	},
 	"dependencies": {
 		"@highlightjs/cdn-assets": "^11.13.0",
