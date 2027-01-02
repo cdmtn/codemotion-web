@@ -6,11 +6,20 @@ use { loadPage } from "./api/loaders/main"
 use { loadDocs } from "./api/loaders/main"
 
 use { GetDocItem } from "./api/doc-item"
+use { getAssetVersion } from "./helpers/asset-version"
 
 const server: ServerInstance = new Server()
+
+const assetVersion = getAssetVersion([server.distDir, "./app/public/css"])
+const assetsPath = `/assets/${assetVersion}`
+
+server.clientPrefix = `/@slim/${assetVersion}`
+server.staticDirs.push({ prefix: server.clientPrefix, dir: server.distDir, client: true })
+server.static([{ from: assetsPath, to: "./app/public" }])
+
 const serverSettings = {
     head: [
-        `/public/css/main.css`,
+        `${assetsPath}/css/main.css`,
         `/vendor/overlayscrollbars/styles/overlayscrollbars.min.css`,
         `/vendor/highlight.js/styles/vs-dark.css`
     ],
