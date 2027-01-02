@@ -60,7 +60,7 @@ export component HeaderComponent(props) {
                     <a href="/marketplace" class="non-active">Markerplace</a>
                     <a href="/documentation">Documentation</a>
                     <a href="/download">Download</a>
-                    <a href="/support">Support</a>
+                    <a onClick=${() => winHrefHandle("/support")}>Support</a>
                     <span class="header-current__version">
                         ${currentGitHubReleaseVersion}
                         <span class="translucent">${currentGitHubReleaseTimeAgo}</span>
