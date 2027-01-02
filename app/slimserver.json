@@ -1,5 +1,5 @@
 {
-    "port": 5002,
+    "port": 3000,
     "statics": [
         {
             "from": "/public",
