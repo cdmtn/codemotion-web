@@ -1,6 +1,8 @@
 use { GithubIcon } from "../../../icons/github"
 use { TelegramIcon } from "../../../icons/telegram"
 use { StarIcon } from "../../../icons/star"
+use { MenuIcon } from "../../../icons/menu"
+use { CloseIcon } from "../../../icons/close"
 use { winHrefHandle } from "../../tools/helpers"
 use { getCurrentGitHubVersion, getCurrentGitHubStars } from "../../../api/version/getCurrent"
 
@@ -8,6 +10,11 @@ export component HeaderComponent(props) {
     state currentGitHubReleaseVersion = "N/A"
     state currentGitHubReleaseTimeAgo = ""
     state currentGitHubRepoStars = "N/A"
+
+    const setMenuOpen = (header, open) => {
+        header.classList.toggle("menu-open", open)
+        header.querySelector(".header-menu-btn").setAttribute("aria-expanded", String(open))
+    }
 
     onMount(async (el) => {
         if (typeof window === "undefined") return
@@ -23,6 +30,23 @@ export component HeaderComponent(props) {
                 el.classList.add("scroll")
             }
         }
+
+        const listeners = new AbortController()
+        const closeMenu = (ev) => {
+            if (!el.isConnected) {
+                listeners.abort()
+                return
+            }
+
+            const shouldClose = ev.type == "keydown"
+                ? ev.key == "Escape"
+                : !el.contains(ev.target) || ev.target.closest(".header-links a")
+
+            if (shouldClose) setMenuOpen(el, false)
+        }
+
+        document.addEventListener("click", closeMenu, { signal: listeners.signal })
+        document.addEventListener("keydown", closeMenu, { signal: listeners.signal })
 
         const currentPath = window.location.pathname
         const links = el.querySelectorAll(".header-links a[href]")
@@ -61,6 +85,8 @@ export component HeaderComponent(props) {
                     <a href="/documentation">Documentation</a>
                     <a href="/download">Download</a>
                     <a onClick=${() => winHrefHandle("/support")}>Support</a>
+                    <a class="header-links__mobile" onClick=${() => winHrefHandle("/github")}>${GithubIcon({ size: 18 })} GitHub</a>
+                    <a class="header-links__mobile" onClick=${() => winHrefHandle("/telegram")}>${TelegramIcon({ size: 18 })} News</a>
                     <span class="header-current__version">
                         ${currentGitHubReleaseVersion}
                         <span class="translucent">${currentGitHubReleaseTimeAgo}</span>
@@ -82,6 +108,13 @@ export component HeaderComponent(props) {
                 <div class="&__useful-buttons" onClick=${() => winHrefHandle("/download", true)}>
                     <div class="btn-default">Download IDE</div>
                 </div>
+                <button class="header-menu-btn" type="button" aria-label="Menu" aria-expanded="false" onClick=${(ev) => {
+                    const header = ev.target.closest(".header")
+                    setMenuOpen(header, !header.classList.contains("menu-open"))
+                }}>
+                    <span class="header-menu-btn__open">${MenuIcon({ size: 24 })}</span>
+                    <span class="header-menu-btn__close">${CloseIcon({ size: 24 })}</span>
+                </button>
             </div>
         </div>
 }

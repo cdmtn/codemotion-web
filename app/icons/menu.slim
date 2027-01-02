@@ -1,0 +1,9 @@
+use { Icon } from "./icon-structure"
+use { defineColor, defineStroke } from "./icon-helper"
+
+export component MenuIcon(props: Icon) {
+    return
+        <svg width="${props.size}" height="${props.size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke="${defineColor(props.color)}" stroke-width="${defineStroke(props.stroke)}" stroke-linecap="round"/>
+        </svg>
+}

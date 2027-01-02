@@ -1,5 +1,6 @@
 use { Router, navigate } from @slim/router
 use { setVeil, runTransition, flashVeil } from "../src/transition"
+use { setLoader } from "../src/loader"
 
 use { MainPage } from "./main-page"
 use { DLPage } from "./dl-page"
@@ -17,6 +18,7 @@ export component App(props) {
         if (typeof window === "undefined") return
 
         setVeil(el.querySelector(".page-veil"))
+        setLoader(el.querySelector(".page-loader"))
 
         document.addEventListener("click", (e) => {
             const a = e.target.closest ? e.target.closest("a[href]") : null
@@ -37,5 +39,9 @@ export component App(props) {
         <div class="page-stack">
             <Router routes=${routes} />
             <div class="page-veil"></div>
+            <div class="page-loader" role="status">
+                <div class="page-loader__ring"></div>
+                <div class="page-loader__text">Loading</div>
+            </div>
         </div>
 }

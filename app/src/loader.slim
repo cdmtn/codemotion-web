@@ -1,0 +1,41 @@
+let loaderEl = null
+let pending = 0
+let shownAt = 0
+let hideTimer = null
+
+// Fast loads would only flash the loader, so it stays for at least this long
+const MIN_VISIBLE_MS = 450
+
+func show() {
+    clearTimeout(hideTimer)
+
+    if (!loaderEl || loaderEl.classList.contains("show")) return
+
+    shownAt = performance.now()
+    loaderEl.classList.add("show")
+}
+
+export func setLoader(el) {
+    loaderEl = el
+    if (pending > 0) show()
+}
+
+// Every startLoading() needs its own stopLoading(): the loader hides after the last one
+export func startLoading() {
+    if (typeof window === "undefined") return
+
+    pending++
+    show()
+}
+
+export func stopLoading() {
+    if (typeof window === "undefined") return
+
+    pending = Math.max(0, pending - 1)
+    if (pending > 0) return
+
+    clearTimeout(hideTimer)
+    hideTimer = setTimeout(() => {
+        loaderEl?.classList.remove("show")
+    }, Math.max(0, MIN_VISIBLE_MS - (performance.now() - shownAt)))
+}

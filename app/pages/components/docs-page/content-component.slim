@@ -1,7 +1,9 @@
 use { currentDocumentationSelected } from "../../../states/docs"
 use { formatDocumentationData } from "./helpers"
 use { getUnixTimestamp } from "../../tools/helpers"
+use { MenuIcon } from "../../../icons/menu"
 use { initScrollbar } from "../../../src/scrollbar"
+use { startLoading, stopLoading } from "../../../src/loader"
 
 export component DocsContentComponent(params) {
     const currentDocName = params.name ? params.name : null
@@ -10,20 +12,30 @@ export component DocsContentComponent(params) {
         if (typeof window === "undefined") return
 
         if (currentDocName != null) {
+            startLoading()
+
             try {
                 const res = await fetch(`/api/docs/${encodeURIComponent(currentDocName)}`)
 
                 if (res.ok) {
                     const item = await res.json()
-                    currentDocumentationSelected = await formatDocumentationData(item.msg)
+                    const formatted = await formatDocumentationData(item.msg)
+
+                    if (!el.isConnected) return
+
+                    currentDocumentationSelected = formatted
                 }
             } catch (e) {
+                if (!el.isConnected) return
+
                 currentDocumentationSelected = await formatDocumentationData({
                     name: "No documentation finded",
                     content: `The documentation file "${currentDocName}" cannot be found. If you are certain that this file exists, please contact support.`,
                     category: "",
                     date: getUnixTimestamp()
                 })
+            } finally {
+                stopLoading()
             }
         }
 
@@ -33,6 +45,9 @@ export component DocsContentComponent(params) {
     return 
         <div class="docs-content">
             <div class="&__topbar">
+                <button class="docs-list-btn" type="button" onClick=${(ev) => ev.target.closest(".main").classList.toggle("docs-list-open")}>
+                    ${MenuIcon({ size: 18 })} Docs
+                </button>
                 <div class="&-title">${currentDocumentationSelected.name}</div>
                 <div class="&-category">${currentDocumentationSelected.category}</div>
             </div>

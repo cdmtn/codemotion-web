@@ -1,0 +1,53 @@
+.page-loader {
+    position: fixed;
+    left: 15px;
+    bottom: 74px;
+    z-index: 1001;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px 8px 10px;
+    font-size: 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 100px;
+    background: color-mix(var(--body-color), transparent 20%);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--medium-shadow);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity .2s, transform .2s, visibility .2s;
+
+    &.show {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+    }
+
+    .page-loader__ring {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: conic-gradient(transparent 15%, var(--color-blue), var(--color-aqua));
+        mask: radial-gradient(farthest-side, transparent calc(100% - 3px), black calc(100% - 2.5px));
+        animation: page-loader-spin .8s linear infinite;
+        animation-play-state: paused;
+    }
+
+    &.show .page-loader__ring {
+        animation-play-state: running;
+    }
+}
+
+@keyframes page-loader-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-loader .page-loader__ring {
+        animation-duration: 2.5s;
+    }
+}

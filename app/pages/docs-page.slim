@@ -9,8 +9,8 @@ export component DocsPage({ params }) {
         <div>
             ${HeaderComponent()}
 
-            <div class="main">
-                ${DocsSidebarComponent()}
+            <div class="main ${params?.name ? "" : "docs-index"}">
+                ${DocsSidebarComponent(params)}
                 ${DocsContentComponent(params)}
             </div>
         </div>
